@@ -25,7 +25,7 @@ class DatabaseService {
     return await openDatabase(
       path,
       // INCREASE VERSION to trigger upgrade
-      version: 5, 
+      version: 6, 
       onCreate: (db, version) async {
         await _createTables(db);
       },
@@ -92,6 +92,35 @@ class DatabaseService {
         if (oldVersion < 5) {
           await db.execute('ALTER TABLE session_qsos ADD COLUMN comment TEXT');
         }
+        if (oldVersion < 6) {
+          await db.execute('''
+            CREATE TABLE wavelog_contacts (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              call TEXT NOT NULL,
+              name TEXT,
+              license_class TEXT,
+              gridsquare TEXT,
+              state TEXT,
+              country TEXT,
+              band TEXT,
+              mode TEXT,
+              freq REAL,
+              qso_date TEXT,
+              time_on TEXT,
+              rst_sent TEXT,
+              rst_rcvd TEXT,
+              operator TEXT,
+              station_callsign TEXT
+            )
+          ''');
+          await db.execute('''
+            CREATE TABLE sync_metadata (
+              station_id TEXT PRIMARY KEY,
+              last_sync_timestamp INTEGER,
+              contact_count INTEGER
+            )
+          ''');
+        }
       },
     );
   }
@@ -152,6 +181,33 @@ class DatabaseService {
         lat REAL,
         lon REAL,
         timestamp INTEGER
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE wavelog_contacts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        call TEXT NOT NULL,
+        name TEXT,
+        license_class TEXT,
+        gridsquare TEXT,
+        state TEXT,
+        country TEXT,
+        band TEXT,
+        mode TEXT,
+        freq REAL,
+        qso_date TEXT,
+        time_on TEXT,
+        rst_sent TEXT,
+        rst_rcvd TEXT,
+        operator TEXT,
+        station_callsign TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE sync_metadata (
+        station_id TEXT PRIMARY KEY,
+        last_sync_timestamp INTEGER,
+        contact_count INTEGER
       )
     ''');
   }
