@@ -540,6 +540,9 @@ class DatabaseService {
   /// state, country, band, mode, freq, qso_date, time_on, rst_sent, rst_rcvd, 
   /// operator, station_callsign
   Future<void> insertWavelogContacts(List<Map<String, dynamic>> contacts) async {
+    final stopwatch = Stopwatch()..start();
+    developer.log('[DB] Inserting ${contacts.length} wavelog contacts');
+    
     final db = await database;
     await db.transaction((txn) async {
       Batch batch = txn.batch();
@@ -562,9 +565,12 @@ class DatabaseService {
           'station_callsign': contact['station_callsign'] ?? '',
         });
       }
+      developer.log('[DB] Committing batch...');
       await batch.commit(noResult: true);
     });
-    developer.log('Inserted ${contacts.length} wavelog contacts');
+    
+    stopwatch.stop();
+    developer.log('[DB] Inserted ${contacts.length} wavelog contacts in ${stopwatch.elapsedMilliseconds}ms');
   }
 
   /// Update or insert sync metadata for a station

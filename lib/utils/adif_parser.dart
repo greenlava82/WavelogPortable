@@ -10,20 +10,27 @@ class AdifParser {
   /// Parse ADIF string and return list of QSO records as Maps
   /// Each QSO is a Map<String, dynamic> with tags as keys
   static List<Map<String, dynamic>> parseAdif(String adifText) {
+    final stopwatch = Stopwatch()..start();
     final List<Map<String, dynamic>> qsos = [];
     
     if (adifText.isEmpty) {
+      developer.log('[ADIF] Empty ADIF text');
       return qsos;
     }
 
     // Remove header (everything before `<EOH>`)
+    developer.log('[ADIF] Removing header from ${adifText.length} bytes');
     int eohIndex = adifText.indexOf('<EOH>');
     String dataSection = eohIndex != -1 
         ? adifText.substring(eohIndex + 5) 
         : adifText;
+    
+    developer.log('[ADIF] Data section size: ${dataSection.length} bytes');
 
     // Split by `<EOR>` to get individual records
+    developer.log('[ADIF] Splitting records by <EOR>');
     List<String> records = dataSection.split('<EOR>');
+    developer.log('[ADIF] Found ${records.length} record sections');
 
     for (String record in records) {
       record = record.trim();
@@ -35,7 +42,8 @@ class AdifParser {
       }
     }
 
-    developer.log('Parsed ${qsos.length} QSO records from ADIF');
+    stopwatch.stop();
+    developer.log('[ADIF] Parsed ${qsos.length} QSO records in ${stopwatch.elapsedMilliseconds}ms');
     return qsos;
   }
 
