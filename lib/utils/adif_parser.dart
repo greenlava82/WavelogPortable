@@ -3,9 +3,9 @@ import 'dart:developer' as developer;
 /// Simple ADIF parser that extracts QSO records from ADIF text format.
 /// 
 /// ADIF format:
-/// Header: <TAG:length>value
-/// Records separated by <EOR>
-/// End of file: <EOF>
+/// Header: `<TAG:length>value`
+/// Records separated by `<EOR>`
+/// End of file: `<EOF>`
 class AdifParser {
   /// Parse ADIF string and return list of QSO records as Maps
   /// Each QSO is a Map<String, dynamic> with tags as keys
@@ -16,13 +16,13 @@ class AdifParser {
       return qsos;
     }
 
-    // Remove header (everything before <EOH>)
+    // Remove header (everything before `<EOH>`)
     int eohIndex = adifText.indexOf('<EOH>');
     String dataSection = eohIndex != -1 
         ? adifText.substring(eohIndex + 5) 
         : adifText;
 
-    // Split by <EOR> to get individual records
+    // Split by `<EOR>` to get individual records
     List<String> records = dataSection.split('<EOR>');
 
     for (String record in records) {
@@ -39,11 +39,11 @@ class AdifParser {
     return qsos;
   }
 
-  /// Parse a single ADIF record (between <EOR> markers)
+  /// Parse a single ADIF record (between `<EOR>` markers)
   static Map<String, dynamic> _parseRecord(String record) {
     final Map<String, dynamic> qso = {};
 
-    // Find all <TAG:length>value patterns
+    // Find all `<TAG:length>value` patterns
     final regex = RegExp(r'<([A-Z_0-9]+):(\d+)>([^<]*)');
     final matches = regex.allMatches(record);
 
