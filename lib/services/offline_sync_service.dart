@@ -10,8 +10,6 @@ class OfflineSyncService {
   factory OfflineSyncService() => _instance;
   OfflineSyncService._internal();
 
-  static const int _batchSize = 1000;
-
   /// Sync Wavelog contacts from the API and store locally
   /// 
   /// Parameters:
@@ -41,6 +39,7 @@ class OfflineSyncService {
       // Step 2: Fetch all contacts in batches
       int fetchFromId = 0;
       List<Map<String, dynamic>> allQsos = [];
+      const int batchSize = 500; // Reduced from 1000 for better performance on emulator
 
       while (true) {
         onProgress('Fetching batch starting at ID $fetchFromId...');
@@ -50,7 +49,7 @@ class OfflineSyncService {
           apiKey: apiKey,
           baseUrl: baseUrl,
           fetchFromId: fetchFromId,
-          limit: _batchSize,
+          limit: batchSize,
         );
 
         if (batchQsos.isEmpty) {
@@ -72,14 +71,18 @@ class OfflineSyncService {
       onProgress('Processing and storing $totalFetched contacts...');
       
       // Transform ADIF maps to match wavelog_contacts schema
+      onProgress('Transforming $totalFetched records...');
       final transformedContacts = _transformAdifToContacts(allQsos, baseUrl);
       
       // Store in batches for performance
-      const batchStoreSize = 500;
+      const batchStoreSize = 250; // Smaller batches for emulator stability
       for (int i = 0; i < transformedContacts.length; i += batchStoreSize) {
         final end = (i + batchStoreSize > transformedContacts.length)
             ? transformedContacts.length
             : i + batchStoreSize;
+        final batchNum = (i ~/ batchStoreSize) + 1;
+        final totalBatches = (transformedContacts.length + batchStoreSize - 1) ~/ batchStoreSize;
+        onProgress('Storing batch $batchNum of $totalBatches...');
         await db.insertWavelogContacts(transformedContacts.sublist(i, end));
       }
 
@@ -132,8 +135,8 @@ class OfflineSyncService {
           'limit': limit,
         }),
       ).timeout(
-        const Duration(seconds: 30),
-        onTimeout: () => throw TimeoutException('API request timeout'),
+        const Duration(seconds: 60), // Increased from 30s for emulator/slow networks
+        onTimeout: () => throw TimeoutException('API request timeout after 60 seconds'),
       );
 
       if (response.statusCode == 200) {
