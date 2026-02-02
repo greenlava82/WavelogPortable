@@ -525,4 +525,91 @@ class DatabaseService {
       onStatus("Error updating SOTA: $e");
     }
   }
+
+  // --- WAVELOG CONTACTS SYNC METHODS ---
+
+  /// Clear all wavelog contacts from local storage
+  Future<void> clearWavelogContacts() async {
+    final db = await database;
+    await db.delete('wavelog_contacts');
+    developer.log('Cleared wavelog_contacts table');
+  }
+
+  /// Insert wavelog contacts in batch (for performance)
+  /// Each contact is a Map with keys: call, name, license_class, gridsquare, 
+  /// state, country, band, mode, freq, qso_date, time_on, rst_sent, rst_rcvd, 
+  /// operator, station_callsign
+  Future<void> insertWavelogContacts(List<Map<String, dynamic>> contacts) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      Batch batch = txn.batch();
+      for (var contact in contacts) {
+        batch.insert('wavelog_contacts', {
+          'call': contact['call'] ?? '',
+          'name': contact['name'] ?? '',
+          'license_class': contact['license_class'] ?? '',
+          'gridsquare': contact['gridsquare'] ?? '',
+          'state': contact['state'] ?? '',
+          'country': contact['country'] ?? '',
+          'band': contact['band'] ?? '',
+          'mode': contact['mode'] ?? '',
+          'freq': contact['freq'],
+          'qso_date': contact['qso_date'] ?? '',
+          'time_on': contact['time_on'] ?? '',
+          'rst_sent': contact['rst_sent'] ?? '',
+          'rst_rcvd': contact['rst_rcvd'] ?? '',
+          'operator': contact['operator'] ?? '',
+          'station_callsign': contact['station_callsign'] ?? '',
+        });
+      }
+      await batch.commit(noResult: true);
+    });
+    developer.log('Inserted ${contacts.length} wavelog contacts');
+  }
+
+  /// Update or insert sync metadata for a station
+  Future<void> updateSyncMetadata({
+    required String stationId,
+    required int contactCount,
+    required int timestamp,
+  }) async {
+    final db = await database;
+    await db.insert(
+      'sync_metadata',
+      {
+        'station_id': stationId,
+        'contact_count': contactCount,
+        'last_sync_timestamp': timestamp,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    developer.log('Updated sync metadata for station $stationId');
+  }
+
+  /// Get last sync timestamp for a station (or null if never synced)
+  Future<int?> getLastSyncTimestamp(String stationId) async {
+    final db = await database;
+    final result = await db.query(
+      'sync_metadata',
+      where: 'station_id = ?',
+      whereArgs: [stationId],
+    );
+    if (result.isNotEmpty) {
+      return result.first['last_sync_timestamp'] as int?;
+    }
+    return null;
+  }
+
+  /// Search wavelog contacts by callsign (case-insensitive, partial match)
+  Future<List<Map<String, dynamic>>> searchWavelogContacts(String callsign) async {
+    final db = await database;
+    final results = await db.query(
+      'wavelog_contacts',
+      where: 'call LIKE ?',
+      whereArgs: ['%$callsign%'],
+      orderBy: 'qso_date DESC',
+      limit: 20, // Limit results to recent contacts
+    );
+    return results;
+  }
 }
