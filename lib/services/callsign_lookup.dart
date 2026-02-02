@@ -110,13 +110,24 @@ class CallsignLookup {
        return profile;
     }
 
-    // 3. If Not Found Online (or Offline), Check Cache
+    // 3. If Not Found Online, Check Wavelog Contacts (local sync)
+    final wavelogContacts = await DatabaseService().searchWavelogContacts(callsign);
+    if (wavelogContacts.isNotEmpty) {
+      // Use the most recent contact
+      final contact = wavelogContacts.first;
+      final wavelogProfile = _buildProfileFromWavelogContact(contact);
+      if (wavelogProfile.name != "Unknown") {
+        return wavelogProfile;
+      }
+    }
+
+    // 4. If Not Found in Wavelog, Check Cache
     final cachedData = await DatabaseService().getCachedCallsign(callsign);
     if (cachedData != null) {
       return HamProfile.fromMap(cachedData);
     }
 
-    // 4. Return Empty (Unknown)
+    // 5. Return Empty (Unknown)
     return HamProfile.empty();
   }
 
@@ -176,5 +187,20 @@ class CallsignLookup {
       // Login Error
     }
     return false;
+  }
+
+  /// Build HamProfile from a Wavelog contact record
+  static HamProfile _buildProfileFromWavelogContact(Map<String, dynamic> contact) {
+    return HamProfile(
+      callsign: (contact['call'] as String?) ?? '',
+      name: (contact['name'] as String?) ?? '',
+      licenseClass: (contact['license_class'] as String?) ?? '',
+      city: '',
+      state: (contact['state'] as String?) ?? '',
+      country: (contact['country'] as String?) ?? '',
+      grid: (contact['gridsquare'] as String?) ?? '',
+      lat: null,
+      lon: null,
+    );
   }
 }

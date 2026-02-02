@@ -3,6 +3,7 @@ import '../config/theme.dart';
 import '../services/settings_service.dart';
 import '../services/wavelog_service.dart';
 import '../services/database_service.dart';
+import '../services/offline_sync_service.dart';
 import '../widgets/app_about_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -222,6 +223,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
               }
             },
           ),
+          
+          _buildHeader("Offline & Sync"),
+          FutureBuilder<int?>(
+            future: DatabaseService().getLastSyncTimestamp('1'), // Station ID from settings
+            builder: (context, snapshot) {
+              String lastSyncText = "Never synced";
+              if (snapshot.hasData && snapshot.data != null) {
+                final lastSync = DateTime.fromMillisecondsSinceEpoch(snapshot.data!);
+                final now = DateTime.now();
+                final diff = now.difference(lastSync);
+                if (diff.inMinutes < 1) {
+                  lastSyncText = "Synced just now";
+                } else if (diff.inHours < 1) {
+                  lastSyncText = "Synced ${diff.inMinutes}m ago";
+                } else if (diff.inDays < 1) {
+                  lastSyncText = "Synced ${diff.inHours}h ago";
+                } else {
+                  lastSyncText = "Synced ${diff.inDays}d ago";
+                }
+              }
+              return ListTile(
+                title: const Text("Sync Wavelog Contacts"),
+                subtitle: Text(lastSyncText),
+                leading: const Icon(Icons.sync),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                onTap: () => _showSyncDialog(),
+              );
+            },
+          ),
           _buildHeader("About"),
           ListTile(
             leading: const Icon(Icons.info_outline, color: AppTheme.primaryColor),
@@ -239,6 +269,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 80),
         ],
       ),
+    );
+  }
+
+  void _showSyncDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return _SyncProgressDialog();
+      },
     );
   }
 
@@ -263,6 +303,113 @@ class _SettingsScreenState extends State<SettingsScreen> {
           isDense: true,
         ),
       ),
+    );
+  }
+}
+
+/// Dialog showing sync progress and status
+class _SyncProgressDialog extends StatefulWidget {
+  @override
+  State<_SyncProgressDialog> createState() => _SyncProgressDialogState();
+}
+
+class _SyncProgressDialogState extends State<_SyncProgressDialog> {
+  late String _statusMessage;
+  bool _isSyncing = true;
+  bool _hasError = false;
+  String _errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _statusMessage = 'Starting sync...';
+    _startSync();
+  }
+
+  Future<void> _startSync() async {
+    try {
+      String stationId = await AppSettings.getString(AppSettings.keyWavelogStationId);
+      String apiKey = await AppSettings.getString(AppSettings.keyWavelogKey);
+      String baseUrl = await AppSettings.getString(AppSettings.keyWavelogUrl);
+
+      if (stationId.isEmpty || apiKey.isEmpty || baseUrl.isEmpty) {
+        setState(() {
+          _isSyncing = false;
+          _hasError = true;
+          _errorMessage = 'Missing Wavelog credentials in settings';
+        });
+        return;
+      }
+
+      final sync = OfflineSyncService();
+      final result = await sync.syncWavelogContacts(
+        stationId: int.parse(stationId),
+        apiKey: apiKey,
+        baseUrl: baseUrl,
+        onProgress: (message) {
+          if (mounted) {
+            setState(() {
+              _statusMessage = message;
+            });
+          }
+        },
+      );
+
+      if (mounted) {
+        setState(() {
+          _isSyncing = false;
+          _statusMessage = 'Sync complete: ${result['totalContacts']} contacts downloaded in ${(result['timeTakenMs'] as int) ~/ 1000}s';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isSyncing = false;
+          _hasError = true;
+          _errorMessage = 'Sync failed: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Syncing Wavelog Contacts'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_isSyncing)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 16.0),
+              child: CircularProgressIndicator(),
+            ),
+          Text(
+            _statusMessage,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: _hasError ? Colors.red : Colors.black,
+              fontWeight: _hasError ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+          if (_hasError && _errorMessage.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 12.0),
+              child: Text(
+                _errorMessage,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        if (!_isSyncing)
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+      ],
     );
   }
 }
