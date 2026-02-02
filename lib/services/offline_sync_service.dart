@@ -40,7 +40,7 @@ class OfflineSyncService {
       _log('Step 2: Starting fetch loop...');
       int fetchFromId = 0;
       List<Map<String, dynamic>> allQsos = [];
-      const int batchSize = 500;
+      const int batchSize = 1000;
 
       while (true) {
         _log('Fetching batch at offset $fetchFromId, batch size $batchSize...');
