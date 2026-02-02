@@ -176,8 +176,9 @@ class OfflineSyncService {
         
         _log('JSON decoded. Status: ${jsonResponse['status']}');
 
-        if (jsonResponse['status'] == 'ok' && jsonResponse['adif'] != null) {
-          final adifText = jsonResponse['adif'] as String;
+        // Check if ADIF data is present (API returns "successfull" or "ok" on success)
+        final adifText = jsonResponse['adif'] as String?;
+        if (adifText != null && adifText.isNotEmpty) {
           _log('ADIF text length: ${adifText.length} characters');
           
           _log('Parsing ADIF...');
@@ -186,7 +187,7 @@ class OfflineSyncService {
           
           return qsos;
         } else {
-          _log('API returned error status: ${jsonResponse['reason']}');
+          _log('API returned no ADIF data. Status: ${jsonResponse['status']}, Reason: ${jsonResponse['reason']}');
           return [];
         }
       } else {
