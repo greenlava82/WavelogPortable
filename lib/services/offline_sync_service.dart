@@ -31,11 +31,12 @@ class OfflineSyncService {
     
     final stopwatch = Stopwatch()..start();
     int totalFetched = 0;
+    final db = DatabaseService();
     
     try {
       // Step 1: Clear existing contacts
       onProgress('Clearing previous cache...');
-      await DatabaseService().clearWavelogContacts();
+      await db.clearWavelogContacts();
 
       // Step 2: Fetch all contacts in batches
       int fetchFromId = 0;
@@ -67,11 +68,31 @@ class OfflineSyncService {
         fetchFromId = totalFetched;
       }
 
-      // Step 3: Store to database (handled in next todo)
+      // Step 3: Store to database
       onProgress('Processing and storing $totalFetched contacts...');
+      
+      // Transform ADIF maps to match wavelog_contacts schema
+      final transformedContacts = _transformAdifToContacts(allQsos, baseUrl);
+      
+      // Store in batches for performance
+      const batchStoreSize = 500;
+      for (int i = 0; i < transformedContacts.length; i += batchStoreSize) {
+        final end = (i + batchStoreSize > transformedContacts.length)
+            ? transformedContacts.length
+            : i + batchStoreSize;
+        await db.insertWavelogContacts(transformedContacts.sublist(i, end));
+      }
+
+      // Step 4: Update sync metadata
+      await db.updateSyncMetadata(
+        stationId: stationId.toString(),
+        contactCount: totalFetched,
+        timestamp: DateTime.now().millisecondsSinceEpoch,
+      );
 
       stopwatch.stop();
       developer.log('Sync completed in ${stopwatch.elapsedMilliseconds}ms');
+      onProgress('Sync complete: $totalFetched contacts stored');
 
       return {
         'totalContacts': totalFetched,
@@ -133,5 +154,43 @@ class OfflineSyncService {
       developer.log('Error fetching batch: $e');
       rethrow;
     }
+  }
+
+  /// Transform ADIF parsed maps to wavelog_contacts schema
+  /// Maps ADIF tags to table columns
+  List<Map<String, dynamic>> _transformAdifToContacts(
+    List<Map<String, dynamic>> adifQsos,
+    String baseUrl,
+  ) {
+    return adifQsos.map((adif) {
+      return {
+        'call': adif['call'] ?? '',
+        'name': adif['name'] ?? '',
+        'license_class': adif['license_class'] ?? '',
+        'gridsquare': adif['gridsquare'] ?? '',
+        'state': adif['state'] ?? '',
+        'country': adif['country'] ?? '',
+        'band': adif['band'] ?? '',
+        'mode': adif['mode'] ?? '',
+        'freq': _parseFreq(adif['freq']),
+        'qso_date': adif['qso_date'] ?? '',
+        'time_on': adif['time_on'] ?? '',
+        'rst_sent': adif['rst_sent'] ?? '',
+        'rst_rcvd': adif['rst_rcvd'] ?? '',
+        'operator': adif['operator'] ?? '',
+        'station_callsign': adif['station_callsign'] ?? '',
+      };
+    }).toList();
+  }
+
+  /// Parse frequency string to double (handles various formats)
+  double? _parseFreq(dynamic freq) {
+    if (freq == null) return null;
+    if (freq is double) return freq;
+    if (freq is int) return freq.toDouble();
+    if (freq is String) {
+      return double.tryParse(freq);
+    }
+    return null;
   }
 }
