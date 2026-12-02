@@ -1,6 +1,6 @@
 // FILE: lib/widgets/activity_selection_dialog.dart
 // ==============================
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/database_service.dart';
 import '../models/activity_ref.dart';
 import '../config/theme.dart';
