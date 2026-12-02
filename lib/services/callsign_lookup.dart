@@ -267,7 +267,7 @@ class CallsignLookup {
           if (!retried && (error.contains('session') || error.contains('timeout'))) {
             _qrzSessionKey = null;
             if (await _performQrzLogin(user, pass)) {
-              return _fetchQrz(callsign, retried: true);
+              return await _fetchQrz(callsign, retried: true);
             }
           }
           return HamProfile.empty();
