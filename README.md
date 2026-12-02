@@ -95,7 +95,7 @@ Development builds use the same icon with a **DEV** badge (see below).
 
 ## Development
 
-Flutter 3.38 / Dart 3.10. Main packages: `sqflite`, `shared_preferences`, `http`, `flutter_map`, `workmanager`, `flutter_local_notifications`.
+Flutter 3.50 / Dart 3.14. Main packages: `sqflite`, `shared_preferences`, `http`, `flutter_map`, `workmanager`, `flutter_local_notifications`.
 
 ```bash
 flutter test
