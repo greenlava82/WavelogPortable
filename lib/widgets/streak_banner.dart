@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/streak_service.dart';
 
 /// One line under the app bar: the daily-QSO streak, or a warning that it

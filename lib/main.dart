@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'config/theme.dart';
 import 'screens/input_screen.dart';
 import 'locator.dart';
