@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.2 (build 8)
+
+### Changed
+- **Built with Flutter 3.50.** Updated the app framework, Android build tools and plugins. On iPhone, the app now needs iOS 15 or later.
+
+### Fixed
+- A network error while retrying a QRZ lookup after logging in again is now handled, so the lookup can carry on.
+
+### Play Store "What's new" (under 500 characters)
+
+```
+New in 1.1.2:
+• Updated app framework and Android components
+• More reliable QRZ lookups when the login has expired
+```
+
 ## 1.1.1 (build 7)
 
 ### Changed
