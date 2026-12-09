@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.3 (build 9)
+
+### Fixed
+- **No more false streak alerts.** The 21:45 UTC reminder no longer warns when it couldn't reach Wavelog, which could happen even after a QSO logged by another program (such as FT8). It also now sees contacts logged in the app since its last run.
+
+### Play Store "What's new" (under 500 characters)
+
+```
+New in 1.1.3:
+• Fixed streak reminders that could warn even though you had already made a contact today
+```
+
 ## 1.1.2 (build 8)
 
 ### Changed
