@@ -186,6 +186,9 @@ class StreakReminder {
 
   /// Runs in the background at ~21:45Z (Android).
   static Future<void> runBackgroundCheck() async {
+    // WorkManager may reuse an isolate from an earlier run, whose cached
+    // prefs miss contacts logged in the app since then.
+    await (await SharedPreferences.getInstance()).reload();
     if (!await _enabledWithV2Key()) return;
     final offline = (await AppSettings.getString(AppSettings.keyOfflineMode)) == 'true';
     final status = await StreakService.current(offline: offline);
