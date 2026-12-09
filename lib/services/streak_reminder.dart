@@ -192,7 +192,10 @@ class StreakReminder {
     if (!await _enabledWithV2Key()) return;
     final offline = (await AppSettings.getString(AppSettings.keyOfflineMode)) == 'true';
     final status = await StreakService.current(offline: offline);
-    if (status != null && status.atRisk) {
+    // Warn only when Wavelog answered for today: a failed request is not
+    // "no QSO today", and contacts from other loggers (FT8 etc.) are only
+    // known to Wavelog.
+    if (status != null && status.atRisk && status.todayCount != null) {
       await _initNotifications();
       await _notifications.show(
         id: notificationId,
