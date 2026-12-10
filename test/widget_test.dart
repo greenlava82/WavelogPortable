@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wavelog_portable/main.dart';
+import 'package:wavelog_portable/screens/details_screen.dart';
 import 'package:wavelog_portable/services/database_service.dart';
 import 'package:wavelog_portable/services/session_service.dart';
 import 'package:wavelog_portable/locator.dart';
@@ -24,6 +25,9 @@ class FakeDatabaseService extends DatabaseService {
 
   @override
   Future<List<Map<String, dynamic>>> getUnuploadedSessionQsos() async => [];
+
+  @override
+  Future<Map<String, dynamic>?> getCachedCallsign(String callsign) async => null;
   
   // Add other overrides if needed by initial load
 }
@@ -88,5 +92,26 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Sync Pending QSOs'), findsOneWidget);
     }, () => slowWavelog);
+  });
+
+  testWidgets('QsoDetailsScreen fits on a compact phone without scrolling', (WidgetTester tester) async {
+    // 375x667 logical px (iPhone SE viewport)
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    SharedPreferences.setMockInitialValues({
+      'my_callsign': 'TEST',
+      'my_grid': 'FN00',
+      'offline_mode': 'true',
+    });
+
+    await tester.pumpWidget(
+      const MaterialApp(home: QsoDetailsScreen(callsign: 'K1GLV')),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(scrollable.position.maxScrollExtent, 0.0);
   });
 }

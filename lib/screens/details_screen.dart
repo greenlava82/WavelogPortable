@@ -755,12 +755,13 @@ class _QsoDetailsScreenState extends State<QsoDetailsScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // USER CARD
             Card(
+              margin: EdgeInsets.zero,
               color: Colors.white,
               elevation: 2,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -768,108 +769,102 @@ class _QsoDetailsScreenState extends State<QsoDetailsScreen> {
                 onTap: _showProfileEditor,
                 borderRadius: BorderRadius.circular(12),
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          widget.callsign, 
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppTheme.primaryColor)
-                        ),
-                        
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8.0),
-                          child: IconButton(
-                            icon: Icon(Icons.cancel, color: Colors.grey[400], size: 28),
-                            tooltip: "Clear and Return",
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () => Navigator.pop(context, true),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            widget.callsign,
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppTheme.primaryColor),
                           ),
-                        ),
-
-                        const Spacer(), 
-
-                        InkWell(
-                          onTap: _onHistoryBadgeTap,
-                          child: _buildHistoryBadge(),
-                        ),
-                        
-                        const SizedBox(width: 8), 
-
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.orange[100], 
-                            borderRadius: BorderRadius.circular(8), 
-                            border: Border.all(color: Colors.orange)
-                          ),
-                          child: Text(
-                            _opClass.toUpperCase(), 
-                            style: TextStyle(color: Colors.orange[900], fontWeight: FontWeight.bold, fontSize: 12)
-                          ),
-                        )
-                      ],
-                    ),
-                    
-                    const SizedBox(height: 4),
-                    
-                    Text(_opName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-
-                    const Divider(height: 20),
-                    
-                    // --- NEW LAYOUT: MAP ICON LEFT OF LOCATION ---
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Map Button (Left side)
-                        if (canShowMap) ...[
-                          SizedBox(
-                            height: 36, // Slightly taller container
-                            width: 36,
-                            child: IconButton.filledTonal(
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6.0),
+                            child: IconButton(
+                              icon: Icon(Icons.cancel, color: Colors.grey[400], size: 22),
+                              tooltip: "Clear and Return",
                               padding: EdgeInsets.zero,
-                              iconSize: 20,
-                              icon: const Icon(Icons.map_outlined),
-                              onPressed: _showMap,
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.blue[50],
-                                foregroundColor: Colors.blue[800]
-                              )
+                              constraints: const BoxConstraints(),
+                              onPressed: () => Navigator.pop(context, true),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                        ],
-
-                        // Location Text (Right side)
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                [_opCity, _opState, _opCountry]
-                                    .where((p) => p.isNotEmpty && p != "---")
-                                    .join(", "),
-                                style: const TextStyle(color: Colors.black87, fontSize: 15),
-                                overflow: TextOverflow.ellipsis
-                              ),
-                              const SizedBox(height: 4),
-                              Text("Grid: $_opGrid", style: const TextStyle(color: Colors.black54)),
-                            ],
+                          const Spacer(),
+                          InkWell(
+                            onTap: _onHistoryBadgeTap,
+                            child: _buildHistoryBadge(),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.orange[100],
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.orange),
+                            ),
+                            child: Text(
+                              _opClass.toUpperCase(),
+                              style: TextStyle(color: Colors.orange[900], fontWeight: FontWeight.bold, fontSize: 12),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _opName,
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            "Grid: $_opGrid",
+                            style: const TextStyle(color: Colors.black54, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          if (canShowMap) ...[
+                            SizedBox(
+                              height: 30,
+                              width: 30,
+                              child: IconButton.filledTonal(
+                                padding: EdgeInsets.zero,
+                                iconSize: 18,
+                                icon: const Icon(Icons.map_outlined),
+                                onPressed: _showMap,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: Colors.blue[50],
+                                  foregroundColor: Colors.blue[800],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: Text(
+                              [_opCity, _opState, _opCountry]
+                                  .where((p) => p.isNotEmpty && p != "---")
+                                  .join(", "),
+                              style: const TextStyle(color: Colors.black87, fontSize: 14),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               ),
             ),
 
-            
             const SizedBox(height: 10),
 
             // BAND DIAL
@@ -879,66 +874,97 @@ class _QsoDetailsScreenState extends State<QsoDetailsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(children: [
-                     const Text("Band", style: AppTheme.sectionHeader),
-                     if (SessionService().currentSession != null)
-                       const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.history, size: 18, color: Colors.blue))
+                    const Text("Band", style: AppTheme.sectionHeader),
+                    if (SessionService().currentSession != null)
+                      const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.history, size: 18, color: Colors.blue)),
                   ]),
-                  Text(_selectedBand, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+                  Text(_selectedBand, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
                 ],
               ),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 4),
             RadioDial(
               value: _bandSliderValue,
               min: 0,
               max: (_bandList.length - 1).toDouble(),
-              divisions: _bandList.length - 1, 
+              divisions: _bandList.length - 1,
               onChanged: _updateBandFromDial,
               activeColor: Colors.orange,
             ),
-            
-            const SizedBox(height: 20),
+
+            const SizedBox(height: 10),
 
             // FREQ DIAL
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Frequency", style: AppTheme.sectionHeader),
+                const Flexible(
+                  child: Text("Frequency", style: AppTheme.sectionHeader, overflow: TextOverflow.ellipsis),
+                ),
                 InkWell(
                   onTap: _showFrequencyInput,
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                    child: Row(children: [const Icon(Icons.keyboard, size: 16, color: AppTheme.primaryColor), const SizedBox(width: 6), Text("${_currentFreq.toStringAsFixed(3)} MHz", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primaryColor))]),
+                    padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+                    child: Row(children: [
+                      const Icon(Icons.keyboard, size: 16, color: AppTheme.primaryColor),
+                      const SizedBox(width: 6),
+                      Text("${_currentFreq.toStringAsFixed(3)} MHz", style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+                    ]),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 4),
             Row(
               children: [
                 IconButton.filled(
-                  style: IconButton.styleFrom(backgroundColor: Colors.green[100], foregroundColor: Colors.green[900]),
-                  onPressed: () => _stepFreq(-1.0), 
-                  icon: const Icon(Icons.remove), 
-                  tooltip: "-1 kHz"
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.green[100],
+                    foregroundColor: Colors.green[900],
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+                  padding: EdgeInsets.zero,
+                  onPressed: () => _stepFreq(-1.0),
+                  icon: const Icon(Icons.remove, size: 20),
+                  tooltip: "-1 kHz",
                 ),
-                Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8.0), child: RadioDial(value: _currentFreq, min: bandPlan[_selectedBand]![0], max: bandPlan[_selectedBand]![1], divisions: ((bandPlan[_selectedBand]![1] - bandPlan[_selectedBand]![0]) * 1000).toInt(), onChanged: (v) => setState(() => _currentFreq = v), activeColor: Colors.redAccent))),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: RadioDial(
+                      value: _currentFreq,
+                      min: bandPlan[_selectedBand]![0],
+                      max: bandPlan[_selectedBand]![1],
+                      divisions: ((bandPlan[_selectedBand]![1] - bandPlan[_selectedBand]![0]) * 1000).toInt(),
+                      onChanged: (v) => setState(() => _currentFreq = v),
+                      activeColor: Colors.redAccent,
+                    ),
+                  ),
+                ),
                 IconButton.filled(
-                  style: IconButton.styleFrom(backgroundColor: Colors.green[100], foregroundColor: Colors.green[900]),
-                  onPressed: () => _stepFreq(1.0), 
-                  icon: const Icon(Icons.add), 
-                  tooltip: "+1 kHz"
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.green[100],
+                    foregroundColor: Colors.green[900],
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+                  padding: EdgeInsets.zero,
+                  onPressed: () => _stepFreq(1.0),
+                  icon: const Icon(Icons.add, size: 20),
+                  tooltip: "+1 kHz",
                 ),
               ],
             ),
 
+            const SizedBox(height: 10),
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end, 
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 const Text("Mode / Activity", style: AppTheme.sectionHeader),
-                
                 if (_activeActivations.isNotEmpty)
                   Expanded(
                     child: Text(
@@ -946,17 +972,15 @@ class _QsoDetailsScreenState extends State<QsoDetailsScreen> {
                       textAlign: TextAlign.right,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.green[800], 
-                        fontWeight: FontWeight.bold, 
-                        fontSize: 13
+                        color: Colors.green[800],
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
                       ),
                     ),
                   ),
               ],
             ),
-            
-            const SizedBox(height: 8),
-
+            const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
@@ -964,65 +988,62 @@ class _QsoDetailsScreenState extends State<QsoDetailsScreen> {
                   child: GestureDetector(
                     onTap: _showModePicker,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         border: Border.all(color: Colors.grey[400]!),
                         borderRadius: BorderRadius.circular(8),
-                        boxShadow: [BoxShadow(color: Colors.grey[200]!, blurRadius: 4, offset: const Offset(0, 2))]
+                        boxShadow: [BoxShadow(color: Colors.grey[200]!, blurRadius: 4, offset: const Offset(0, 2))],
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_selectedMode, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                          const Icon(Icons.arrow_drop_down_circle, color: AppTheme.primaryColor)
-                        ]
+                          Text(_selectedMode, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                          const Icon(Icons.arrow_drop_down_circle, color: AppTheme.primaryColor),
+                        ],
                       ),
                     ),
                   ),
                 ),
-                
-                const SizedBox(width: 10),
-
+                const SizedBox(width: 8),
                 Expanded(
                   flex: 1,
                   child: GestureDetector(
                     onTap: _showCommentDialog,
                     child: Container(
-                      height: 50,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: _comment.isNotEmpty ? Colors.amber[100] : Colors.white,
                         border: Border.all(
-                          color: _comment.isNotEmpty ? Colors.amber : Colors.grey[400]!
+                          color: _comment.isNotEmpty ? Colors.amber : Colors.grey[400]!,
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
-                        Icons.edit_note, // Pencil on notepad icon
-                        color: _comment.isNotEmpty ? Colors.amber[900] : Colors.grey[600]
+                        Icons.edit_note,
+                        color: _comment.isNotEmpty ? Colors.amber[900] : Colors.grey[600],
                       ),
                     ),
                   ),
                 ),
-
-                const SizedBox(width: 10),
-                
+                const SizedBox(width: 8),
                 Expanded(
                   flex: 1,
                   child: GestureDetector(
                     onTap: _showActivityDialog,
                     child: Container(
-                      height: 50, 
+                      height: 44,
                       decoration: BoxDecoration(
                         color: _activeActivations.isNotEmpty ? Colors.green[100] : Colors.white,
                         border: Border.all(
-                          color: _activeActivations.isNotEmpty ? Colors.green : Colors.grey[400]!
+                          color: _activeActivations.isNotEmpty ? Colors.green : Colors.grey[400]!,
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
-                        Icons.terrain, 
-                        color: _activeActivations.isNotEmpty ? Colors.green[800] : Colors.grey[600]
+                        Icons.terrain,
+                        color: _activeActivations.isNotEmpty ? Colors.green[800] : Colors.grey[600],
                       ),
                     ),
                   ),
@@ -1030,75 +1051,97 @@ class _QsoDetailsScreenState extends State<QsoDetailsScreen> {
               ],
             ),
 
-            const Divider(height: 40),
+            const SizedBox(height: 12),
 
-            const Text("Signal Report", style: AppTheme.sectionHeader),
-            const SizedBox(height: 10),
+            // SIGNAL REPORT
             Row(
               children: [
                 Expanded(
                   child: InkWell(
                     onTap: () => _showRstEditor("Sent", _sentRst),
+                    borderRadius: BorderRadius.circular(8),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                       decoration: AppTheme.activeCard.copyWith(color: Colors.blue[50]),
-                      child: Column(children: [const Text("SENT", style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)), const SizedBox(height: 5), Text(_sentRst.formatted(isCW), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: Colors.blue)), const SizedBox(height: 5), const Text("Tap to Edit", style: TextStyle(fontSize: 10, color: Colors.blueGrey))]),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text("SENT", style: TextStyle(color: Colors.blueGrey, fontSize: 12, fontWeight: FontWeight.bold)),
+                          Text(_sentRst.formatted(isCW), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.blue)),
+                          const Icon(Icons.edit, size: 14, color: Colors.blueGrey),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 12),
                 Expanded(
                   child: InkWell(
                     onTap: () => _showRstEditor("Received", _rcvdRst),
+                    borderRadius: BorderRadius.circular(8),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                       decoration: AppTheme.activeCard.copyWith(color: Colors.green[50], border: Border.all(color: Colors.green, width: 2)),
-                      child: Column(children: [const Text("RCVD", style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)), const SizedBox(height: 5), Text(_rcvdRst.formatted(isCW), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: Colors.green)), const SizedBox(height: 5), const Text("Tap to Edit", style: TextStyle(fontSize: 10, color: Colors.blueGrey))]),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text("RCVD", style: TextStyle(color: Colors.blueGrey, fontSize: 12, fontWeight: FontWeight.bold)),
+                          Text(_rcvdRst.formatted(isCW), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.green)),
+                          const Icon(Icons.edit, size: 14, color: Colors.blueGrey),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20), 
 
+            const SizedBox(height: 10),
+
+            // TIME CARD
             Card(
-              color: _isManualTime ? Colors.amber[50] : Colors.green[50], 
+              margin: EdgeInsets.zero,
+              color: _isManualTime ? Colors.amber[50] : Colors.green[50],
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  side: BorderSide(
-                   color: _isManualTime ? Colors.amber[200]! : Colors.green[200]!
-                  ), 
-                  borderRadius: BorderRadius.circular(12)
+                side: BorderSide(
+                  color: _isManualTime ? Colors.amber[200]! : Colors.green[200]!,
+                ),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: InkWell(
-                onTap: _pickDateTime, 
+                onTap: _pickDateTime,
                 borderRadius: BorderRadius.circular(12),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     children: [
-                      Icon(Icons.access_time, 
-                          color: _isManualTime ? Colors.amber[900] : AppTheme.primaryColor
+                      Icon(
+                        Icons.access_time,
+                        size: 20,
+                        color: _isManualTime ? Colors.amber[900] : AppTheme.primaryColor,
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               "${_formatDateTime(_logTime, isUtc: true)} UTC",
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
                             ),
                             Text(
                               "${_formatDateTime(_logTime, isUtc: false)} Local",
-                              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                              style: TextStyle(fontSize: 11, color: Colors.grey[700]),
                             ),
                           ],
                         ),
                       ),
                       if (_isManualTime)
                         IconButton(
-                          icon: const Icon(Icons.refresh, color: Colors.blue),
+                          icon: const Icon(Icons.refresh, color: Colors.blue, size: 20),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                           onPressed: _resetToLiveTime,
                           tooltip: "Reset to Live Clock",
                         )
@@ -1109,7 +1152,6 @@ class _QsoDetailsScreenState extends State<QsoDetailsScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
           ],
         ),
       ),
