@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wavelog_portable/main.dart';
 import 'package:wavelog_portable/screens/details_screen.dart';
+import 'package:wavelog_portable/widgets/radio_dial.dart';
 import 'package:wavelog_portable/services/database_service.dart';
 import 'package:wavelog_portable/services/session_service.dart';
 import 'package:wavelog_portable/locator.dart';
@@ -113,5 +114,13 @@ void main() {
 
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(scrollable.position.maxScrollExtent, 0.0);
+    final compactDialHeight = tester.getSize(find.byType(RadioDial).first).height;
+
+    // 412x915 logical px (tall Pixel viewport): elements flex up, still no scrolling
+    tester.view.physicalSize = const Size(412, 915);
+    await tester.pump();
+    expect(scrollable.position.maxScrollExtent, 0.0);
+    final tallDialHeight = tester.getSize(find.byType(RadioDial).first).height;
+    expect(tallDialHeight, greaterThan(compactDialHeight));
   });
 }

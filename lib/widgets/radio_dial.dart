@@ -7,6 +7,7 @@ class RadioDial extends StatelessWidget {
   final int divisions;
   final ValueChanged<double> onChanged;
   final Color activeColor;
+  final double height;
 
   const RadioDial({
     super.key,
@@ -16,14 +17,15 @@ class RadioDial extends StatelessWidget {
     required this.divisions,
     required this.onChanged,
     this.activeColor = Colors.redAccent,
+    this.height = 30,
   });
 
-@override
+  @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Container(
-          height: 30, 
+          height: height,
           decoration: BoxDecoration(
             color: Colors.grey[900], // Slightly softer than black
             borderRadius: BorderRadius.circular(12), // <--- NEW: Matches your Cards
@@ -34,14 +36,14 @@ class RadioDial extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               CustomPaint(
-                size: const Size(double.infinity, 30),
+                size: Size(double.infinity, height),
                 painter: _RulerPainter(color: Colors.white24),
               ),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
-                  trackHeight: 0, 
-                  thumbShape: _NeedleThumbShape(color: activeColor), 
-                  overlayShape: const RoundSliderOverlayShape(overlayRadius: 8), 
+                  trackHeight: 0,
+                  thumbShape: _NeedleThumbShape(color: activeColor, height: height),
+                  overlayShape: const RoundSliderOverlayShape(overlayRadius: 8),
                   activeTrackColor: Colors.transparent,
                   inactiveTrackColor: Colors.transparent,
                   tickMarkShape: SliderTickMarkShape.noTickMark,
@@ -77,8 +79,8 @@ class _RulerPainter extends CustomPainter {
 
     for (int i = 0; i <= tickCount; i++) {
       double x = i * step;
-      double height = (i % 5 == 0) ? 15.0 : 6.0; 
-      canvas.drawLine(Offset(x, size.height), Offset(x, size.height - height), paint);
+      double tickHeight = (i % 5 == 0) ? size.height * 0.5 : size.height * 0.2;
+      canvas.drawLine(Offset(x, size.height), Offset(x, size.height - tickHeight), paint);
     }
   }
 
@@ -88,10 +90,11 @@ class _RulerPainter extends CustomPainter {
 
 class _NeedleThumbShape extends SliderComponentShape {
   final Color color;
-  const _NeedleThumbShape({required this.color});
+  final double height;
+  const _NeedleThumbShape({required this.color, this.height = 30});
 
   @override
-  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size(2, 30);
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => Size(2, height);
 
   @override
   void paint(PaintingContext context, Offset center, {
@@ -108,11 +111,12 @@ class _NeedleThumbShape extends SliderComponentShape {
   }) {
     final Canvas canvas = context.canvas;
     final Paint paint = Paint()..color = color..strokeWidth = 2;
-    
+    final double halfNeedle = (height / 2) - 1;
+
     canvas.drawLine(
-      Offset(center.dx, center.dy - 14), 
-      Offset(center.dx, center.dy + 14), 
-      paint
+      Offset(center.dx, center.dy - halfNeedle),
+      Offset(center.dx, center.dy + halfNeedle),
+      paint,
     );
   }
 }
