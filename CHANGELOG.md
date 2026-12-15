@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.4 (build 10)
+
+### Added
+- **New confirmations on open.** With an API v2 (wl2_) key, the app lists QSOs newly confirmed (LoTW, paper QSL, eQSL, QRZ or Clublog) since you last opened it. The first launch only records what is already confirmed.
+
+### Play Store "What's new" (under 500 characters)
+
+```
+New in 1.1.4:
+• With a Wavelog API v2 key, the app now shows the contacts that were confirmed since you last opened it
+```
+
 ## 1.1.3 (build 9)
 
 ### Fixed
