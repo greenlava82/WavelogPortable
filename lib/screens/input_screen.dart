@@ -12,6 +12,8 @@ import '../widgets/status_banner.dart';
 import '../widgets/streak_banner.dart';
 import '../services/streak_service.dart';
 import '../services/streak_reminder.dart';
+import '../services/confirmation_service.dart';
+import '../widgets/new_confirmations_dialog.dart';
 
 
 class CallsignInputScreen extends StatefulWidget {
@@ -24,6 +26,7 @@ class _CallsignInputScreenState extends State<CallsignInputScreen> with WidgetsB
   final TextEditingController _callsignController = TextEditingController();
   StreakStatus? _streak;
   Timer? _streakTimer;
+  bool _checkingConfirmations = false;
 
   @override
   void initState() {
@@ -32,6 +35,7 @@ class _CallsignInputScreenState extends State<CallsignInputScreen> with WidgetsB
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkSettings());
     _refreshStreak();
+    _checkConfirmations();
     // Keeps "ends in 3h 10m" current, and rolls over at 00:00Z.
     _streakTimer = Timer.periodic(const Duration(minutes: 1), (_) => _tickStreak());
   }
@@ -45,7 +49,10 @@ class _CallsignInputScreenState extends State<CallsignInputScreen> with WidgetsB
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refreshStreak();
+    if (state == AppLifecycleState.resumed) {
+      _refreshStreak();
+      _checkConfirmations();
+    }
   }
 
   /// Every minute: keep "ends in 3h 10m" current, roll over at 00:00Z, and
@@ -69,6 +76,21 @@ class _CallsignInputScreenState extends State<CallsignInputScreen> with WidgetsB
     final status = await StreakService.current(offline: SessionService().isOfflineMode);
     if (mounted) setState(() => _streak = status);
     await StreakReminder.schedule(status: status);
+  }
+
+  /// On open: show QSOs confirmed since the last check (API v2 keys only).
+  Future<void> _checkConfirmations() async {
+    if (_checkingConfirmations || SessionService().isOfflineMode) return;
+    final ep = await StreakService.v2Endpoint();
+    if (ep == null) return;
+    _checkingConfirmations = true;
+    try {
+      final fresh = await ConfirmationService.checkNew(ep);
+      if (!mounted || fresh == null || fresh.isEmpty) return;
+      await showDialog(context: context, builder: (_) => NewConfirmationsDialog(entries: fresh));
+    } finally {
+      _checkingConfirmations = false;
+    }
   }
 
   Future<void> _checkSettings() async {
