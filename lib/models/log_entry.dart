@@ -15,12 +15,24 @@ class LogEntry {
   /// The ADIF main mode (DIGITALVOICE, SSB), when it differs from [mode].
   final String? baseMode;
 
+  /// DXCC entity name (e.g. "Sardinia"), when known.
+  final String? country;
+
+  /// DXCC entity number, when known.
+  final int? dxcc;
+
+  /// The other station's Maidenhead locator, when known.
+  final String? grid;
+
   const LogEntry({
     required this.callsign,
     required this.timeUtc,
     required this.band,
     required this.mode,
     this.baseMode,
+    this.country,
+    this.dxcc,
+    this.grid,
   });
 
   /// From a Wavelog API v2 QSO object (GET /api/v2/qso).
@@ -36,15 +48,42 @@ class LogEntry {
       band: (json['band'] ?? '').toString(),
       mode: submode.isNotEmpty ? submode : mode,
       baseMode: submode.isNotEmpty ? mode : null,
+      country: _opt(json['country']),
+      dxcc: int.tryParse('${json['dxcc'] ?? ''}'),
+      grid: _opt(json['gridsquare'])?.toUpperCase(),
     );
   }
 
   factory LogEntry.fromSessionQso(SessionQso qso) => LogEntry(
-        callsign: qso.callsign,
-        timeUtc: qso.timestamp.toUtc(),
-        band: qso.band,
-        mode: qso.mode,
-      );
+    callsign: qso.callsign,
+    timeUtc: qso.timestamp.toUtc(),
+    band: qso.band,
+    mode: qso.mode,
+  );
+
+  LogEntry withDxcc(String? country, int? dxcc) => LogEntry(
+    callsign: callsign,
+    timeUtc: timeUtc,
+    band: band,
+    mode: mode,
+    baseMode: baseMode,
+    country: country,
+    dxcc: dxcc,
+    grid: grid,
+  );
+
+  static String? _opt(dynamic v) {
+    final s = (v ?? '').toString().trim();
+    return s.isEmpty ? null : s;
+  }
+
+  /// The DXCC entity as a comparable key: its number, else its name.
+  String? get dxccKey =>
+      dxcc != null && dxcc! > 0 ? '#$dxcc' : country?.toUpperCase();
+
+  /// The 4-character grid square (FN31), the unit grid awards count.
+  String? get grid4 =>
+      grid != null && grid!.length >= 4 ? grid!.substring(0, 4) : null;
 
   static DateTime? _parseWavelogTime(dynamic value) {
     if (value is! String || value.trim().isEmpty) return null;
