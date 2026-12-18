@@ -81,6 +81,9 @@ class HamProfile {
   static String _str(dynamic v) => v == null || v == false ? '' : '$v'.trim();
 
   /// "UNITED STATES OF AMERICA" -> "United States of America"
+  /// "SARDINIA" -> "Sardinia", keeping small words lower case.
+  static String titleCase(String s) => _titleCase(s);
+
   static String _titleCase(String s) {
     const small = {'of', 'and', 'the', 'de', 'da', 'du'};
     var i = 0;

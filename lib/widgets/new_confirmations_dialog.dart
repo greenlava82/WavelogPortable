@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import '../models/log_entry.dart';
+
+import '../services/confirmation_service.dart';
 
 /// Lists QSOs that were confirmed since the app was last opened.
 class NewConfirmationsDialog extends StatelessWidget {
-  final List<LogEntry> entries;
+  final List<NewConfirmation> entries;
 
   const NewConfirmationsDialog({super.key, required this.entries});
 
@@ -15,7 +16,9 @@ class NewConfirmationsDialog extends StatelessWidget {
         children: [
           const Icon(Icons.verified, color: Colors.green),
           const SizedBox(width: 8),
-          Expanded(child: Text(n == 1 ? '1 new confirmation' : '$n new confirmations')),
+          Expanded(
+            child: Text(n == 1 ? '1 new confirmation' : '$n new confirmations'),
+          ),
         ],
       ),
       content: SizedBox(
@@ -25,18 +28,88 @@ class NewConfirmationsDialog extends StatelessWidget {
           itemCount: n,
           separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (_, i) {
-            final e = entries[i];
+            final c = entries[i];
+            final e = c.entry;
+            final place = [e.country, e.grid].whereType<String>().join(' · ');
             return ListTile(
               dense: true,
-              title: Text(e.callsign, style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('${e.timeLabel} · ${e.band} ${e.mode}'),
+              title: Row(
+                children: [
+                  Text(
+                    e.callsign,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(width: 6),
+                  if (c.newCall)
+                    _badge(Icons.person_add, 'New call', Colors.blue),
+                  if (c.newGrid) _badge(Icons.grid_on, 'New grid', Colors.teal),
+                  if (c.newDxcc)
+                    _badge(Icons.public, 'New DXCC', Colors.deepOrange),
+                  if (c.newDxccOnBand && !c.newDxcc)
+                    _badge(
+                      Icons.cell_tower,
+                      'New DXCC on ${e.band}',
+                      Colors.purple,
+                    ),
+                ],
+              ),
+              subtitle: Text(
+                [
+                  if (place.isNotEmpty) place,
+                  '${e.timeLabel} · ${e.band} ${e.mode}',
+                ].join('\n'),
+              ),
             );
           },
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
+        if (entries.any(
+          (c) => c.newCall || c.newGrid || c.newDxcc || c.newDxccOnBand,
+        ))
+          const Padding(
+            padding: EdgeInsets.only(right: 8),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                _Legend(Icons.person_add, 'call', Colors.blue),
+                _Legend(Icons.grid_on, 'grid', Colors.teal),
+                _Legend(Icons.public, 'DXCC', Colors.deepOrange),
+                _Legend(Icons.cell_tower, 'DXCC on band', Colors.purple),
+              ],
+            ),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('OK'),
+        ),
       ],
     );
   }
+
+  static Widget _badge(IconData icon, String label, Color color) => Padding(
+    padding: const EdgeInsets.only(right: 4),
+    child: Tooltip(
+      message: label,
+      child: Icon(icon, size: 16, color: color, semanticLabel: label),
+    ),
+  );
+}
+
+/// "New …" key for the badge icons.
+class _Legend extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  const _Legend(this.icon, this.label, this.color);
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 14, color: color),
+      const SizedBox(width: 2),
+      Text('New $label', style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
 }
