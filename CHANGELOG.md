@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.5 (build 11)
+## 1.1.5 (build 12)
 
 ### Added
 - **DXCC, grid and "new" icons in the confirmations list.** Each confirmed QSO shows its DXCC entity and gridsquare, with an icon when it is your first confirmed contact with that call, grid, DXCC, or DXCC on that band. The DXCC comes from Wavelog's callsign lookup for the QSO date, since its QSO list carries no DXCC.
