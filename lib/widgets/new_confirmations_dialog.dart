@@ -72,8 +72,8 @@ class NewConfirmationsDialog extends StatelessWidget {
             child: Wrap(
               spacing: 8,
               children: [
-                _Legend(Icons.person_add, 'call', Colors.blue),
-                _Legend(Icons.grid_on, 'grid', Colors.teal),
+                _Legend(Icons.person_add, 'Call', Colors.blue),
+                _Legend(Icons.grid_on, 'Grid', Colors.teal),
                 _Legend(Icons.public, 'DXCC', Colors.deepOrange),
                 _Legend(Icons.cell_tower, 'DXCC on band', Colors.purple),
               ],
@@ -96,7 +96,7 @@ class NewConfirmationsDialog extends StatelessWidget {
   );
 }
 
-/// "New …" key for the badge icons.
+/// Key for the badge icons (each means "new …").
 class _Legend extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -109,7 +109,7 @@ class _Legend extends StatelessWidget {
     children: [
       Icon(icon, size: 14, color: color),
       const SizedBox(width: 2),
-      Text('New $label', style: Theme.of(context).textTheme.bodySmall),
+      Text(label, style: Theme.of(context).textTheme.bodySmall),
     ],
   );
 }
