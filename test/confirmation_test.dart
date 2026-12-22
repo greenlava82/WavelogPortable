@@ -1,12 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wavelog_portable/models/log_entry.dart';
 import 'package:wavelog_portable/services/confirmation_service.dart';
 import 'package:wavelog_portable/services/wavelog_endpoint.dart';
+import 'package:wavelog_portable/widgets/new_confirmations_dialog.dart';
 
 const v2Key = 'wl2_abcdef0123456789';
 
@@ -140,5 +142,29 @@ void main() {
       [a.newCall, a.newGrid, a.newDxcc, a.newDxccOnBand],
       [true, false, false, false],
     );
+  });
+
+  testWidgets('popup closes only from its Close button', (tester) async {
+    const c = NewConfirmation(LogEntry(callsign: 'IS0KNG', timeUtc: null, band: '20m', mode: 'FT8'), newCall: true);
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) =>
+            TextButton(onPressed: () => NewConfirmationsDialog.show(context, [c]), child: const Text('open')),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('IS0KNG'), findsOneWidget);
+
+    await tester.binding.handlePopRoute(); // Android back
+    await tester.pumpAndSettle();
+    expect(find.text('IS0KNG'), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('IS0KNG'), findsNothing);
   });
 }

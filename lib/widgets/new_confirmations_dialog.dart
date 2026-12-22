@@ -3,10 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import '../services/confirmation_service.dart';
 
 /// Lists QSOs that were confirmed since the app was last opened.
+///
+/// It can appear while the operator is tapping elsewhere, so only its Close
+/// button closes it: not a tap outside, nor the back button.
 class NewConfirmationsDialog extends StatelessWidget {
   final List<NewConfirmation> entries;
 
   const NewConfirmationsDialog({super.key, required this.entries});
+
+  static Future<void> show(BuildContext context, List<NewConfirmation> entries) => showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: NewConfirmationsDialog(entries: entries),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +93,7 @@ class NewConfirmationsDialog extends StatelessWidget {
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('OK'),
+          child: const Text('Close'),
         ),
       ],
     );
