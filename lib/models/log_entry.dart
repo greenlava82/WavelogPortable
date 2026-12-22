@@ -3,6 +3,8 @@ import 'session_qso.dart';
 
 /// One row in the logbook viewer, from Wavelog or from the phone.
 class LogEntry {
+  /// Wavelog's QSO id. Null for contacts read from the phone.
+  final int? id;
   final String callsign;
 
   /// Time on, in UTC. Null if the source didn't provide a usable time.
@@ -25,6 +27,7 @@ class LogEntry {
   final String? grid;
 
   const LogEntry({
+    this.id,
     required this.callsign,
     required this.timeUtc,
     required this.band,
@@ -43,6 +46,7 @@ class LogEntry {
     final submode = (json['submode'] ?? '').toString();
     final mode = (json['mode'] ?? '').toString();
     return LogEntry(
+      id: int.tryParse('${json['id'] ?? ''}'),
       callsign: (json['call'] ?? '').toString(),
       timeUtc: _parseWavelogTime(json['qso_date']),
       band: (json['band'] ?? '').toString(),
@@ -62,6 +66,7 @@ class LogEntry {
   );
 
   LogEntry withDxcc(String? country, int? dxcc) => LogEntry(
+    id: id,
     callsign: callsign,
     timeUtc: timeUtc,
     band: band,

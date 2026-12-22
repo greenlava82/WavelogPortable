@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/confirmation_service.dart';
+import 'confirmation_badges.dart';
 
 /// Lists QSOs that were confirmed since the app was last opened.
 ///
@@ -52,17 +53,7 @@ class NewConfirmationsDialog extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(width: 6),
-                  if (c.newCall)
-                    _badge(Icons.person_add, 'New call', Colors.blue),
-                  if (c.newGrid) _badge(Icons.grid_on, 'New grid', Colors.teal),
-                  if (c.newDxcc)
-                    _badge(Icons.public, 'New DXCC', Colors.deepOrange),
-                  if (c.newDxccOnBand && !c.newDxcc)
-                    _badge(
-                      Icons.cell_tower,
-                      'New DXCC on ${e.band}',
-                      Colors.purple,
-                    ),
+                  ConfirmationBadges(c),
                 ],
               ),
               subtitle: Text(
@@ -76,20 +67,10 @@ class NewConfirmationsDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        if (entries.any(
-          (c) => c.newCall || c.newGrid || c.newDxcc || c.newDxccOnBand,
-        ))
+        if (entries.any((c) => c.isNew))
           const Padding(
             padding: EdgeInsets.only(right: 8),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                _Legend(Icons.person_add, 'Call', Colors.blue),
-                _Legend(Icons.grid_on, 'Grid', Colors.teal),
-                _Legend(Icons.public, 'DXCC', Colors.deepOrange),
-                _Legend(Icons.cell_tower, 'DXCC on band', Colors.purple),
-              ],
-            ),
+            child: ConfirmationLegend(),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -98,30 +79,4 @@ class NewConfirmationsDialog extends StatelessWidget {
       ],
     );
   }
-
-  static Widget _badge(IconData icon, String label, Color color) => Padding(
-    padding: const EdgeInsets.only(right: 4),
-    child: Tooltip(
-      message: label,
-      child: Icon(icon, size: 16, color: color, semanticLabel: label),
-    ),
-  );
-}
-
-/// Key for the badge icons (each means "new …").
-class _Legend extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  const _Legend(this.icon, this.label, this.color);
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 14, color: color),
-      const SizedBox(width: 2),
-      Text(label, style: Theme.of(context).textTheme.bodySmall),
-    ],
-  );
 }

@@ -1,8 +1,12 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../config/theme.dart';
 import '../models/log_entry.dart';
+import '../services/confirmation_service.dart';
 import '../services/logbook_service.dart';
 import '../services/session_service.dart';
+import '../services/streak_service.dart';
+import '../widgets/confirmation_badges.dart';
 
 /// Read-only list of the most recent contacts.
 class LogbookScreen extends StatefulWidget {
@@ -19,6 +23,12 @@ class _LogbookScreenState extends State<LogbookScreen> {
   bool _loading = true;
   LogbookResult? _result;
 
+  /// Confirmed contacts in [_result], by QSO id. Filled in after the list
+  /// shows, since it can take Wavelog a while.
+  Map<int, NewConfirmation> _confirmations = const {};
+  String? _confirmationNote;
+  int _loadId = 0; // so a slow, superseded load can't overwrite a newer one
+
   @override
   void initState() {
     super.initState();
@@ -26,15 +36,29 @@ class _LogbookScreenState extends State<LogbookScreen> {
   }
 
   Future<void> _load() async {
+    final loadId = ++_loadId;
     setState(() => _loading = true);
     final result = await LogbookService.recent(
       _limit,
       offline: SessionService().isOfflineMode,
     );
-    if (!mounted) return;
+    if (!mounted || loadId != _loadId) return;
+    final checkConfirmations = result.source == LogbookSource.wavelog && result.entries.isNotEmpty;
     setState(() {
       _result = result;
       _loading = false;
+      _confirmationNote = checkConfirmations ? 'checking confirmations…' : null;
+    });
+    if (checkConfirmations) unawaited(_loadConfirmations(result.entries, loadId));
+  }
+
+  Future<void> _loadConfirmations(List<LogEntry> entries, int loadId) async {
+    final ep = await StreakService.v2Endpoint();
+    final found = ep == null ? null : await ConfirmationService.forRecent(ep, entries);
+    if (!mounted || loadId != _loadId) return;
+    setState(() {
+      if (found != null) _confirmations = found;
+      _confirmationNote = found == null ? "couldn't load confirmations" : null;
     });
   }
 
@@ -70,7 +94,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                if (result != null) _SourceBanner(result: result),
+                if (result != null) _SourceBanner(result: result, confirmationNote: _confirmationNote),
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
                 Expanded(
                   child: RefreshIndicator(
@@ -85,10 +109,21 @@ class _LogbookScreenState extends State<LogbookScreen> {
                         : ListView.separated(
                             itemCount: result.entries.length,
                             separatorBuilder: (_, _) => const Divider(height: 1),
-                            itemBuilder: (_, i) => _LogRow(entry: result.entries[i]),
+                            itemBuilder: (_, i) => _LogRow(
+                              entry: result.entries[i],
+                              confirmation: _confirmations[result.entries[i].id],
+                            ),
                           ),
                   ),
                 ),
+                if (result != null && result.entries.any((e) => _confirmations[e.id]?.isNew ?? false))
+                  const SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: ConfirmationLegend(),
+                    ),
+                  ),
               ],
             ),
     );
@@ -97,7 +132,8 @@ class _LogbookScreenState extends State<LogbookScreen> {
 
 class _SourceBanner extends StatelessWidget {
   final LogbookResult result;
-  const _SourceBanner({required this.result});
+  final String? confirmationNote;
+  const _SourceBanner({required this.result, this.confirmationNote});
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +149,9 @@ class _SourceBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              fromWavelog ? 'From your Wavelog logbook' : (result.note ?? 'Contacts logged on this phone'),
+              fromWavelog
+                  ? ['From your Wavelog logbook', ?confirmationNote].join(' · ')
+                  : (result.note ?? 'Contacts logged on this phone'),
               style: TextStyle(fontSize: 12, color: fromWavelog ? Colors.green[900] : Colors.orange[900]),
             ),
           ),
@@ -125,15 +163,31 @@ class _SourceBanner extends StatelessWidget {
 
 class _LogRow extends StatelessWidget {
   final LogEntry entry;
-  const _LogRow({required this.entry});
+
+  /// Null when the contact isn't confirmed (or that isn't known yet).
+  final NewConfirmation? confirmation;
+  const _LogRow({required this.entry, this.confirmation});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       dense: true,
-      title: Text(
-        entry.callsign,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+      title: Wrap(
+        spacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            entry.callsign,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'monospace'),
+          ),
+          if (confirmation != null) ...[
+            const Tooltip(
+              message: 'Confirmed',
+              child: Icon(Icons.verified, size: 16, color: Colors.green, semanticLabel: 'Confirmed'),
+            ),
+            ConfirmationBadges(confirmation!),
+          ],
+        ],
       ),
       subtitle: Text(entry.timeLabel),
       trailing: Row(
