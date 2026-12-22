@@ -87,7 +87,7 @@ class _CallsignInputScreenState extends State<CallsignInputScreen> with WidgetsB
     try {
       final fresh = await ConfirmationService.checkNew(ep);
       if (!mounted || fresh == null || fresh.isEmpty) return;
-      await showDialog(context: context, builder: (_) => NewConfirmationsDialog(entries: fresh));
+      await NewConfirmationsDialog.show(context, fresh);
     } finally {
       _checkingConfirmations = false;
     }
