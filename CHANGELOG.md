@@ -1,15 +1,21 @@
 # Changelog
 
-## 1.1.5 (build 12)
+## 1.1.5 (build 13)
 
 ### Added
 - **DXCC, grid and "new" icons in the confirmations list.** Each confirmed QSO shows its DXCC entity and gridsquare, with an icon when it is your first confirmed contact with that call, grid, DXCC, or DXCC on that band. The DXCC comes from Wavelog's callsign lookup for the QSO date, since its QSO list carries no DXCC.
+- **Confirmations in the recent contacts list.** With an API v2 key, confirmed contacts get a check and the same "new" icons. Here "new" means no older confirmed contact has that call, grid, DXCC, or DXCC on that band.
+
+### Changed
+- The confirmations popup closes only from its Close button, so a stray tap can't dismiss it.
 
 ### Play Store "What's new" (under 500 characters)
 
 ```
 New in 1.1.5:
 • The new confirmations list shows each contact's DXCC and grid, with an icon for a new call, grid, DXCC or DXCC on band
+• The recent contacts list now marks confirmed contacts, with the same icons
+• A stray tap no longer closes the confirmations list
 ```
 
 ## 1.1.4 (build 10)
