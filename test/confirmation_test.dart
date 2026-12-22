@@ -7,7 +7,11 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wavelog_portable/models/log_entry.dart';
 import 'package:wavelog_portable/services/confirmation_service.dart';
+import 'package:wavelog_portable/screens/logbook_screen.dart';
 import 'package:wavelog_portable/services/wavelog_endpoint.dart';
+import 'package:wavelog_portable/locator.dart';
+import 'package:wavelog_portable/services/database_service.dart';
+import 'package:wavelog_portable/services/session_service.dart';
 import 'package:wavelog_portable/widgets/new_confirmations_dialog.dart';
 
 const v2Key = 'wl2_abcdef0123456789';
@@ -52,7 +56,9 @@ void main() {
               .where(
                 (c) =>
                     '${dxccOf[c['call']]?.$1}' == q['dxcc_id'] &&
-                    (q['band'] == null || c['band'] == q['band']),
+                    (q['band'] == null || c['band'] == q['band']) &&
+                    (q['qso_until'] == null ||
+                        (c['qso_date'] as String).substring(0, 10).compareTo(q['qso_until']!) <= 0),
               )
               .toList();
     final data = matching.take(perPage).toList();
@@ -69,6 +75,7 @@ void main() {
       http.runWithClient(() => ConfirmationService.checkNew(ep), client);
 
   setUp(() {
+    ConfirmationService.clearCache();
     SharedPreferences.setMockInitialValues({});
     requests = [];
     confirmed = [qso(1, 'W1AW', '2026-10-01 10:00:00')];
@@ -144,6 +151,44 @@ void main() {
     );
   });
 
+  group('forRecent', () {
+    Future<Map<int, NewConfirmation>?> forRecent(List<Map<String, dynamic>> recent) => http.runWithClient(
+        () => ConfirmationService.forRecent(ep, recent.map(LogEntry.fromWavelogV2).toList()), client);
+
+    List<bool> flags(NewConfirmation c) => [c.newCall, c.newGrid, c.newDxcc, c.newDxccOnBand];
+
+    test('marks confirmed contacts and firsts, against older confirmed QSOs', () async {
+      final sameDayOlder = qso(2, 'W1AW', '2026-11-01 09:00:00')..['band'] = '40m';
+      final usa = qso(3, 'K1ABC', '2026-11-01 10:00:00')..['band'] = '40m';
+      final usa2 = qso(4, 'K1ABC', '2026-11-02 10:00:00')..['band'] = '15m';
+      final sardinia = qso(5, 'IS0KNG', '2026-12-01 10:00:00')..['gridsquare'] = 'JM49';
+      final sardinia2 = qso(6, 'IS0KNG', '2026-12-02 10:00:00')..['gridsquare'] = 'JM49';
+      final unconfirmed = qso(7, 'W1AW', '2026-12-03 10:00:00');
+      confirmed = [...confirmed, sameDayOlder, usa, usa2, sardinia, sardinia2];
+
+      final r = (await forRecent([unconfirmed, sardinia2, sardinia, usa2, usa]))!;
+      expect(r.keys, unorderedEquals([3, 4, 5, 6]));
+      expect(flags(r[3]!), [true, false, false, false], reason: 'USA on 40m was confirmed earlier that day');
+      expect(flags(r[4]!), [false, false, false, true]);
+      expect(flags(r[5]!), [true, true, true, true]);
+      expect(flags(r[6]!), [false, false, false, false]);
+    });
+
+    test('reuses the confirmed list and lookups while the total is unchanged', () async {
+      await forRecent(confirmed);
+      requests.clear();
+      await forRecent(confirmed);
+      expect(requests.where((u) => u.queryParameters['per_page'] == '5000'), isEmpty);
+      expect(requests.where((u) => u.path.endsWith('/lookup')), isEmpty);
+    });
+
+    test('null when Wavelog fails', () async {
+      final r = await http.runWithClient(() => ConfirmationService.forRecent(ep, const []),
+          () => MockClient((_) async => http.Response('', 500)));
+      expect(r, isNull);
+    });
+  });
+
   testWidgets('popup closes only from its Close button', (tester) async {
     const c = NewConfirmation(LogEntry(callsign: 'IS0KNG', timeUtc: null, band: '20m', mode: 'FT8'), newCall: true);
     await tester.pumpWidget(MaterialApp(
@@ -166,5 +211,34 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.text('IS0KNG'), findsNothing);
+  });
+
+  testWidgets('logbook shows confirmations on a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({'wavelog_url': 'https://log.example.com', 'wavelog_key': v2Key});
+    await locator.reset();
+    locator.registerSingleton<SessionService>(SessionService.create(databaseService: DatabaseService.create()));
+    final sardinia = qso(5, 'IS0KNG', '2026-12-01 10:00:00')..['gridsquare'] = 'JM49';
+    final recent = [qso(7, 'K1ABC', '2026-12-03 10:00:00'), sardinia];
+    confirmed = [...confirmed, sardinia];
+    final api = client();
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(home: LogbookScreen()));
+      await tester.pumpAndSettle();
+    }, () => MockClient((req) async {
+          if (req.url.queryParameters['limit'] != null) {
+            return http.Response(jsonEncode({'data': recent, 'meta': {}}), 200);
+          }
+          return http.Response.fromStream(await api.send(http.Request('GET', req.url)));
+        }));
+    expect(find.text('K1ABC'), findsOneWidget);
+    expect(find.byTooltip('Confirmed'), findsOneWidget);
+    expect(find.byTooltip('New call'), findsOneWidget);
+    expect(find.byTooltip('New grid'), findsOneWidget);
+    expect(find.byTooltip('New DXCC'), findsOneWidget);
+    expect(find.text('DXCC on band'), findsOneWidget);
+    expect(find.text('From your Wavelog logbook'), findsOneWidget);
   });
 }
