@@ -57,18 +57,21 @@ Free and open source, with no ads and no tracking. Wavelog Portable is an indepe
 
 ## App Review notes
 
-In **App Review Information**, turn on **Sign-in required**. Put the demo server's URL in **User name** and a key made for a demo account in **Password**. Never commit the key. Paste this under **Notes**:
+In **App Review Information**, leave **Sign-in required** off and paste this under **Notes**. Fill in the demo server's URL and a key made for a demo account there. Never commit the key.
 
 ```
-This app is a client for Wavelog, an open-source amateur radio logbook that users host themselves. It needs a server, so the sign-in information above is for a demo one: the user name is the Wavelog URL and the password is the API key.
+This app is a client for Wavelog, an open-source amateur radio logbook that users host themselves. The app has no accounts or sign-in of its own, but it needs a Wavelog server to connect to. Please use this demo server:
+
+Wavelog URL: [DEMO SERVER URL]
+API key: [DEMO API KEY]
 
 To set up:
 1. Open the menu (top left) and choose Settings.
 2. Enter any callsign (for example W1AW) and grid square FN31.
-3. Under Wavelog Integration, enter the URL and API key. Tap the refresh icon beside Station Profile and choose the profile.
+3. Under Wavelog Integration, enter the URL and API key above. Tap the refresh icon beside Station Profile and choose the profile.
 4. Tap the save button.
 
 To try it: type W1AW on the keypad, tap the arrow, then tap the save icon (top right). Tap the book icon on the main screen to see recent contacts.
 
-The app has no accounts or purchases of its own.
+The app has no purchases.
 ```
