@@ -52,6 +52,14 @@ Tap the book icon on the main screen to see your latest 10, 25, 50 or 100 contac
 - With an API v2 key and a connection, the list comes from Wavelog (green), so it includes contacts logged elsewhere.
 - Otherwise (v1 key or offline) it shows the contacts logged on this phone (orange), and says why.
 
+### Confirmations
+
+With an API v2 key and a connection, the app shows which contacts have been confirmed (LoTW, paper QSL, eQSL, QRZ or Clublog).
+
+- **New confirmations.** When the app opens, a list shows the contacts confirmed since you last opened it, with DXCC and grid. The first launch only records what is already confirmed.
+- **In the logbook viewer.** Confirmed contacts get a green check.
+- **Icons** in both places mark your first confirmed contact with a call, grid, DXCC, or DXCC on that band.
+
 ### Daily streak
 
 A banner under the title bar shows your Wavelog streak, counted the same way as Wavelog's dashboard: consecutive UTC days with at least one contact.
