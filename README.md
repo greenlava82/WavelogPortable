@@ -11,7 +11,7 @@
 
 A fast, field-friendly amateur radio logger for Android (and iPhone), built with Flutter. It logs straight to your own [Wavelog](https://github.com/wavelog/wavelog) server and keeps working when the signal drops, which makes it a good fit for POTA and SOTA activations and for park hunting.
 
-**Get it:** [Google Play](https://play.google.com/store/apps/details?id=com.k1glv.wavelogportable) for Android, or join the [iOS beta on TestFlight](https://testflight.apple.com/join/PtS7Qy1A).
+**Get it:** [Google Play](https://play.google.com/store/apps/details?id=com.k1glv.wavelogportable) for Android, or the [App Store](https://apps.apple.com/app/id6842485978) for iPhone and iPad.
 
 Developed by K1GLV. Powered by (and with thanks to) the Wavelog project. See the [website](https://greenlava82.github.io/WavelogPortable/) for screenshots.
 
